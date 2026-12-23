@@ -2207,12 +2207,24 @@ int Run(int argc, wchar_t** argv) {
         return kOk;
     }
     if (args.command == L"launch") {
-        if (!Guest::FindWsaVm())
+        const bool running = Guest::FindWsaVm().has_value();
+        if (!running)
             for (const std::wstring& warning : Install::NetworkWarnings()) con.Status(Level::Warning, warning);
         if (auto r = Install::LaunchAndroid([&](std::wstring text) { con.Status(Level::Info, text); }); !r) {
             con.Status(Level::Error, r.error());
             for (const std::wstring& detail : Install::StartupDiagnostics()) con.Status(Level::Warning, detail);
             return kFailed;
+        }
+        // A cold start: WsaClient may end again within seconds, before Android does (#46). Watched
+        // as the Launch button does (MainWindowDetail::kClientCheckMs), stopping as soon as it is gone.
+        if (!running) {
+            for (int waited = 0; waited < 8000; waited += 250) {
+                Sleep(250);
+                if (Install::WsaClientRunning()) continue;
+                con.Status(Level::Error, Text::English(IDS_LOG_CLIENT_ENDED));
+                for (const std::wstring& detail : Install::StartupDiagnostics()) con.Status(Level::Warning, detail);
+                return kFailed;
+            }
         }
         return kOk;
     }

@@ -263,6 +263,8 @@ void MainWindow::OnCommand(UINT id, UINT /*code*/, HWND control) {
 // ---------------------------------------------------------------------------
 void MainWindow::BeginWork() {
     if (m_worker.joinable()) m_worker.join();
+    // A job of the user's (Stop WSA, an update...) ends WsaClient on purpose: no check of a Launch after it.
+    KillTimer(m_hwnd, kClientTimer);
     m_busy = true;
     m_failed = m_finished = false;
     m_progress = {};
@@ -1450,6 +1452,19 @@ void MainWindow::Launch() {
         return;
     }
     if (asleep) WatchLaunch();
+    // A cold start: Windows started WsaClient, but it may still end before Android does (#46).
+    if (!running) SetTimer(m_hwnd, kClientTimer, kClientCheckMs, nullptr);
+}
+
+void MainWindow::OnClientCheck() {
+    KillTimer(m_hwnd, kClientTimer);
+    // Android's window, or a WsaClient still working on the start: nothing to say yet.
+    if (m_busy || AnyAndroidWindow() || Install::WsaClientRunning()) return;
+    EndLaunchWatch();  // no "did not show the app" question on top of this
+    const std::wstring error = Text::Get(IDS_LOG_CLIENT_ENDED);
+    Log(Level::Error, error);
+    for (const std::wstring& detail : Install::StartupDiagnostics()) Log(Level::Warning, detail);
+    SetStatus(Level::Error, error);
 }
 
 // A woken Android shows the app within a second or two. Once (2026-12-06, an Android that had slept

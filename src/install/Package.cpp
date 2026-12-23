@@ -1251,6 +1251,24 @@ std::vector<std::wstring> StartupDiagnostics() {
     return lines;
 }
 
+bool WsaClientRunning() {
+    const FileHandle snapshot(CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0));  // INVALID_HANDLE_VALUE on failure
+    if (!snapshot) return true;  // unknown: no failure is claimed
+    PROCESSENTRY32W entry{sizeof entry};
+    for (BOOL more = Process32FirstW(snapshot.get(), &entry); more; more = Process32NextW(snapshot.get(), &entry)) {
+        if (_wcsicmp(entry.szExeFile, L"WsaClient.exe") != 0) continue;
+        // Another user's WsaClient (fast user switching) is not this start's.
+        const KernelHandle process(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, entry.th32ProcessID));
+        KernelHandle token;
+        if (!process || !OpenProcessToken(process.get(), TOKEN_QUERY, token.put()) || !SameUser(token.get())) continue;
+        // A process that has ended but whose handle someone still holds is listed too: alive only
+        // while it has no exit code yet.
+        DWORD code = 0;
+        if (GetExitCodeProcess(process.get(), &code) && code == STILL_ACTIVE) return true;
+    }
+    return false;
+}
+
 Result<> LaunchApp(const std::wstring& package) {
     fs::path folder;
     if (const auto wsa = FindWsa()) folder = wsa->location;

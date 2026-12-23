@@ -167,6 +167,7 @@ private:
     void WatchLaunch();       // WSA ran without a window: wait for Android to show one
     void EndLaunchWatch();
     void OnLaunchSilent();    // no window came: offer to restart Android
+    void OnClientCheck();     // WsaClient gone soon after a Launch: say so, with what Windows logged
     void FollowAndroidWindows();  // from the start: the Launch button says Stop while Android shows a window
     void OnAndroidWindows();      // the first one appeared or the last one went
     void ShowLaunchButton();      // its text, icon and color for m_androidShown

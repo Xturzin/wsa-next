@@ -109,6 +109,12 @@ Result<> LaunchAndroid(const LogFn& log = {});
 // CapAuthz record missing, and WSA's errors from the last 10 minutes in the event logs
 // (AppModel-Runtime/Admin, Application events 1000/1001). Empty when Windows says nothing.
 std::vector<std::wstring> StartupDiagnostics();
+// Whether a WsaClient of this user runs: the one that owns WSA's VM and shows Android's windows, or
+// one that is still handing a link over to it. Windows can start WsaClient and WsaClient end again
+// within a second, before Android shows anything (#46: it aborts with 0xc0000409 on an access denied
+// from its own session start); StartClient has handed the start over by then and cannot see it, so
+// a Launch looks at this a few seconds later (kClientCheckMs, "launch").
+[[nodiscard]] bool WsaClientRunning();
 // One log line for every network adapter that claims all of IPv4, with which WSA closes while it
 // starts (#36, Wifi::WholeIpv4Adapters). Said before a start while WSA's VM is not running: WsaClient
 // ends a few seconds in, after WSA-Next has handed the start over.

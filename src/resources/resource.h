@@ -709,6 +709,7 @@
 #define IDS_LOG_START_CAPAUTHZ           19231
 #define IDS_LOG_START_EVENT              19232
 #define IDS_LOG_WHOLE_IPV4_ADAPTER       19233
+#define IDS_LOG_CLIENT_ENDED             19234
 
 // Screen readers (gui/Accessibility)
 #define IDS_ACC_PROGRESS                 19300

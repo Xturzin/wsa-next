@@ -19,6 +19,10 @@ inline constexpr wchar_t kClassName[] = L"WSANext.MainWindow";
 inline constexpr UINT_PTR kAnimationTimer = 1;
 inline constexpr UINT_PTR kLaunchTimer = 2;  // one shot: Launch got no Android window (MainWindow::WatchLaunch)
 inline constexpr UINT kLaunchWaitMs = 20000;
+// One shot: did the WsaClient a Launch started stay (MainWindow::OnClientCheck)? It ends about a
+// second in when it aborts (#46) and a few seconds in when a network adapter claims all of IPv4 (#36).
+inline constexpr UINT_PTR kClientTimer = 3;
+inline constexpr UINT kClientCheckMs = 8000;
 
 enum : UINT {
     WM_APP_LOG = WM_APP + 1,  // lParam: LogMessage*

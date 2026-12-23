@@ -322,6 +322,10 @@ LRESULT MainWindow::Handle(UINT message, WPARAM wParam, LPARAM lParam) {
             OnLaunchSilent();
             return 0;
         }
+        if (wParam == kClientTimer) {
+            OnClientCheck();
+            return 0;
+        }
         if (wParam == kAnimationTimer) {
             const float target = m_progress.permille >= 0 ? static_cast<float>(m_progress.permille) / 1000.0f : m_shown;
             m_shown += (target - m_shown) * 0.18f;
@@ -423,6 +427,7 @@ LRESULT MainWindow::Handle(UINT message, WPARAM wParam, LPARAM lParam) {
         return 0;
     case WM_DESTROY:
         KillTimer(m_hwnd, kAnimationTimer);
+        KillTimer(m_hwnd, kClientTimer);
         EndLaunchWatch();
         if (m_androidWindowsHook) UnhookWinEvent(std::exchange(m_androidWindowsHook, nullptr));
         m_access.Detach();
